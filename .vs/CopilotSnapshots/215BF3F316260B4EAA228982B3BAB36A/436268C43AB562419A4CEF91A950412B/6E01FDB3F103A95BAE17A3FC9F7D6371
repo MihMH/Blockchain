@@ -1,0 +1,43 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Blockchain
+{
+    public class MiningService
+    {
+        private HashingService _hashingService;
+        
+        public MiningService(HashingService Hashingservice)
+        {
+            _hashingService = Hashingservice;
+        }
+
+        public void MineBlock(Block block, int difficulty)
+        {
+            var target = new string('0', difficulty);
+
+            var startTime=Stopwatch.StartNew();
+            while (true)
+            {
+                block.Hash = _hashingService.ComputeHash(block);
+                if (block.Hash.Substring(0, difficulty) == target)
+                {
+                    startTime.Stop();
+                    block.MiningDuration = (decimal)startTime.Elapsed.TotalSeconds;
+                    break;
+                }
+                block.Nonce++;
+                if (block.Nonce% 100000 == 0)
+                {
+                    Console.WriteLine($"Mining.....  Current Nonce={block.Nonce}, Current Hash={block.Hash}");
+                }
+
+                
+            }
+        }
+    }
+}

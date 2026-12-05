@@ -1,0 +1,64 @@
+﻿using Blockchain;
+
+var blockChain = new BlockChain();
+var blockChainService4 = new BlockChain();
+var displayService = new BlockChainDisplayService();
+var tempListTransaction = new List<Transaction>();
+var transactionService= new TransactionService();
+var walletService= new WalletService();
+
+var bobwallet = walletService.CreateWallet("Bob");
+var alicewallet = walletService.CreateWallet("Alice");
+var charliewallet = walletService.CreateWallet("Carlie");
+
+
+while (true)
+{
+    Console.ReadLine();
+    Console.Clear();
+    Console.WriteLine("Select an option");
+    Console.WriteLine("1. Mine Block");
+    Console.WriteLine("2. Add Transaction");
+    Console.WriteLine("3. Display Chain");
+    Console.WriteLine("4. Display Transactions");
+    Console.WriteLine("5. Validate Chain");
+    Console.WriteLine("6. Add 20 blocks");
+    Console.WriteLine("7. Exit");
+    var enter=Console.ReadLine();
+    switch (enter)
+    {
+        case "1":
+            blockChainService4.AddBlock(tempListTransaction);
+            tempListTransaction.Clear();
+            break;
+        case "2":
+            tempListTransaction.Add(transactionService.CreateTransaction(alicewallet.Address,bobwallet.Address,10,alicewallet));
+            break;
+        case "3":
+            displayService.DisplayChain(blockChainService4);
+            break;
+        case "4":
+            //displays all transactions in each block
+
+
+
+        case "5":
+            var isValid = blockChainService4.IsChainValid();
+            Console.WriteLine($"Is chain valid? {isValid}");
+            break;
+        case "6":
+            for(int i=9;i<20; i++)
+            {
+                blockChainService4.AddBlock(tempListTransaction);
+                tempListTransaction.Clear();
+            }
+            break;
+        case "7":
+            return;
+        default:
+            Console.WriteLine("Invalid option. Please try again");
+            break;
+
+    }
+}
+
