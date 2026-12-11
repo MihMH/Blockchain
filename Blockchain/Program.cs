@@ -43,7 +43,8 @@ while (true)
     Console.WriteLine("7. Create a Test Transaction and Validate it");
     Console.WriteLine("8. Display Wallet Balances");
     Console.WriteLine("9. Economy Audit");
-    Console.WriteLine("10. Exit");
+    Console.WriteLine("10. Blockchain Audit");
+    Console.WriteLine("11. Exit");
     var enter=Console.ReadLine();
     switch (enter)
     {
@@ -103,8 +104,30 @@ while (true)
             }
             Console.WriteLine($"Total Fees Paid: {totalFees}");
             Console.WriteLine($"Total Mined Coins (excluding fees): {totalMinedCoins}");
-            break;  
+            break;
         case "10":
+            var auditResult = blockChainService4.AuditBlockchain(blockChainService4.Chain);
+            if(auditResult.index==-1)
+            {
+                Console.WriteLine("Blockchain is valid.");
+            }
+            else
+            {
+                Console.WriteLine($"Blockchain is invalid: {auditResult.error} at index {auditResult.index}");
+            }
+            blockChainService4.Chain[2].Transactions[0].Amount += 100;
+            Console.WriteLine("Changed transaction amount in block 2.");
+            auditResult = blockChainService4.AuditBlockchain(blockChainService4.Chain);
+            if (auditResult.index == -1)
+            {
+                Console.WriteLine("Blockchain is valid.");
+            }
+            else
+            {
+                Console.WriteLine($"Blockchain is invalid: {auditResult.error} at index {auditResult.index}");
+            }
+            break;
+        case "11":
             return;
         default:
             Console.WriteLine("Invalid option. Please try again");

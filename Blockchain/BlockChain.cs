@@ -207,5 +207,58 @@ namespace Blockchain
             }
             return true;
         }
+        public (int index,string error) AuditBlockchain(List<Block> chain)
+        {
+            var BlocksCount = chain.Count;
+            var TotalTransactions = chain.Sum(b => b.Transactions.Count);
+            var TotalAmount = chain.Sum(b => b.Transactions.Sum(t => t.Amount));
+            string LargestUser = null;
+            var userTransactionCounts = new Dictionary<string, int>();
+            foreach (var block in chain)
+            {
+                foreach (var transaction in block.Transactions)
+                {
+                    if (!transaction.IsCoinbase)
+                    {
+                        if (userTransactionCounts.ContainsKey(transaction.From))
+                        {
+                            userTransactionCounts[transaction.From]++;
+                        }
+                        else
+                        {
+                            userTransactionCounts[transaction.From] = 1;
+                        }
+                    }
+                }
+            }
+
+            LargestUser = userTransactionCounts.OrderByDescending(kv => kv.Value).FirstOrDefault().Key;
+
+            Console.WriteLine($"Total Blocks: {BlocksCount}");
+            Console.WriteLine($"Total Transactions: {TotalTransactions}");
+            Console.WriteLine($"Total Amount: {TotalAmount}");
+            Console.WriteLine($"Largest User: {LargestUser}");
+
+            foreach (var block in chain)
+            {
+                if (block.Hash != _hashingService.ComputeBlockHash(block))
+                {
+                    return (block.Index, "Invalid block hash.");
+                }
+                if (block.Index > 0 && block.PrevHash != chain[block.Index - 1].Hash)
+                {
+                    return (block.Index, "Invalid previous block hash.");
+                }
+                if (block.MerkleRoot != _merkleService.ComputeMerkleRoot(block.Transactions))
+                {
+                    return (block.Index, "Invalid Merkle root.");
+                }
+                if(!ValidateBlockTransaction(block.Transactions, chain.Take(block.Index).ToList()))
+                {
+                    return (block.Index, "Invalid transaction in the block.");
+                }
+            }
+            return (-1, "Blockchain is valid.");
+        }
     }
 }
