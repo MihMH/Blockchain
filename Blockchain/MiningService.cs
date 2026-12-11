@@ -7,12 +7,34 @@ namespace Blockchain
     {
         private HashingService _hashingService;
         
+
         public MiningService(HashingService Hashingservice)
         {
             _hashingService = Hashingservice;
+            
         }
 
         public void MineBlock(Block block, int difficulty)
+        {
+            var target = new string('0', difficulty);
+            var nonce = 0;
+            var startTime = Stopwatch.StartNew();
+            while (true)
+            {
+                block.Nonce = nonce;
+                var hash = _hashingService.ComputeBlockHash(block);
+                if (hash.StartsWith(target, StringComparison.Ordinal))
+                {
+                    block.Hash = hash;
+                    break;
+                }
+                nonce++;
+            }
+            startTime.Stop();
+            block.MiningDuration = (decimal)startTime.Elapsed.TotalSeconds;
+        }
+
+        public void AsyncMineBlock(Block block, int difficulty)
         {
             MineBlockAsync(block, difficulty).GetAwaiter().GetResult();
         }
@@ -62,7 +84,7 @@ namespace Blockchain
                     Difficulty = difficulty
                 };
 
-                var hash = _hashingService.ComputeHash(candidate);
+                var hash = _hashingService.ComputeBlockHash(candidate);
                 if (hash.StartsWith(target, StringComparison.Ordinal))
                 {
                     if (resultSource.TrySetResult((nonce, hash)))

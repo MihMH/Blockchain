@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Transactions;
 
 namespace Blockchain
 {
@@ -24,27 +25,31 @@ namespace Blockchain
 
         public bool IsCoinbase { get; set; }
 
-        public Transaction(string from,string to, decimal amount, byte[] publicKey)
+        public decimal Fee { get; set; }
+
+        public Transaction(string from,string to, decimal amount, byte[] publicKey, decimal fee)
         {
             Id=Guid.NewGuid().ToString();
             From = from;
             To = to;
             Amount = amount;
             PublicKey = publicKey;
-            TimeStamp = DateTime.Now;
+            TimeStamp = DateTime.UtcNow;
             IsCoinbase = false;
+            Fee = fee;
         }
+
 
         public static Transaction CreateCoinbaseTransaction(string minerAddress,decimal amount)
         {
-            var tx = new Transaction("COINBASE", minerAddress, amount, null);
+            var tx = new Transaction("COINBASE", minerAddress, amount, null, 0 );
             tx.IsCoinbase = true;
             return tx;
         }
 
         public string ToRawString()
         {
-            return $"{Id}|{From}|{To}|{Amount}|{TimeStamp}";
+            return $"{Id}|{From}|{To}|{Amount}|{Fee}|{TimeStamp}";
         }
 
         public override string ToString()
@@ -54,7 +59,7 @@ namespace Blockchain
 
         public byte[] GetDataToSign()
         {
-            string dataToSign = $"{From}|{To}|{Amount}|{TimeStamp}";
+            string dataToSign = $"{From}|{To}|{Amount}|{Fee}|{TimeStamp}";
             return Encoding.UTF8.GetBytes(dataToSign);
         }
     }

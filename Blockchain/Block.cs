@@ -21,6 +21,8 @@ namespace Blockchain
         public int Nonce { get; set; }
         public decimal MiningDuration { get; set; }
 
+        public string MerkleRoot { get; set; }
+
         public int Difficulty { get; set; }
     }
 }

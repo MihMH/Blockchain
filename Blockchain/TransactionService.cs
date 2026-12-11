@@ -10,9 +10,9 @@ namespace Blockchain
     {
         private readonly WalletService _walletService = new WalletService();
         private readonly BalanceService _balanceService = new BalanceService();
-        public Transaction CreateTransaction(string from, string to, decimal amount, Wallet wallet)
+        public Transaction CreateTransaction(string from, string to, decimal amount, Wallet wallet, decimal fee)
         {
-            var tx = new Transaction(from, to, amount, wallet.PublicKey);
+            var tx = new Transaction(from, to, amount, wallet.PublicKey, fee);
             tx.Signature = wallet.Sign(tx.GetDataToSign());
 
             var validationResult = ValidateTransaction(tx);
@@ -22,6 +22,7 @@ namespace Blockchain
             }
             return tx;
         }
+
         public (bool isValid,string errorMessage) ValidateTransaction(Transaction transaction)
         {
             if(transaction.IsCoinbase)
@@ -52,6 +53,26 @@ namespace Blockchain
             {
                 return (false, "Invalid signature");
             }
+            if(!WalletService.IsValidAddress(transaction.From))
+            {
+                return (false, "Invalid sender address");
+            }
+            if(!WalletService.IsValidAddress(transaction.To))
+            {
+                return (false, "Invalid recipient address");
+            }
+            if(_walletService.GetAddress(transaction.PublicKey) != transaction.From)
+            {
+                return (false, "Public key does not match sender address");
+            }
+            if(transaction.Fee < 0)
+            {
+                return (false, "Transaction fee cannot be negative");
+            }
+            if(transaction.Amount+transaction.Fee>decimal.MaxValue)
+            {
+                return (false, "Transaction amount and fee exceed maximum allowed value");
+            }
             return (true, string.Empty);
 
         }
@@ -61,7 +82,7 @@ namespace Blockchain
             {
                 return (true, string.Empty);
             }
-            if (!_balanceService.HasSufficientBalance(transaction.From, transaction.Amount, transaction.Id, chain,mempool))
+            if (!_balanceService.HasSufficientBalance(transaction.From, transaction.Amount+transaction.Fee,transaction.Id, chain,mempool))
             {
                 return (false, "Insufficient balance for the transaction.");
             }
@@ -72,5 +93,22 @@ namespace Blockchain
             }
             return (true, string.Empty);
         }
+
+        public (bool isValid, string errorMessage) ValidateTransactionBalance(Transaction transaction, List<Block> chain, List<Transaction> mempool)
+        {
+            var validationResult = ValidateTransaction(transaction);
+            if (!validationResult.isValid)
+            {
+                return validationResult;
+            }
+            if (!_balanceService.HasSufficientBalance(transaction.From, transaction.Amount + transaction.Fee, transaction.Id, chain, mempool))
+            {
+                return (false, "Insufficient balance for the transaction.");
+            }
+            return (true, string.Empty);
+        }
+
+
+
     }
 }

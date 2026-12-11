@@ -14,7 +14,7 @@ namespace Blockchain
 
         public readonly int _adjustEveryNBlocks = 2;
 
-        private readonly decimal _miningReward = 10;
+        private readonly decimal _miningReward = 25;
         private readonly int maxTransactionsPerBlock = 5;
 
         public List<Block> Chain { get; set; }
@@ -23,9 +23,9 @@ namespace Blockchain
 
         private readonly MiningService _miningService;
 
-        private readonly WalletService _walletService;
-
         private readonly BalanceService _balanceService;
+
+        private readonly MerkleService _merkleService;
 
         public Mempool Mempool { get; private set; }
         private readonly TransactionService _transactionService;
@@ -37,8 +37,8 @@ namespace Blockchain
             _miningService = new MiningService(_hashingService);
             _transactionService= new TransactionService();
             Mempool = new Mempool(_transactionService);
-            _walletService = new WalletService();
-            _balanceService= new BalanceService();
+            _merkleService = new MerkleService();
+            _balanceService = new BalanceService();
             AddGenesisBlock();
         }
 
@@ -49,24 +49,35 @@ namespace Blockchain
                 Index = 0,
                 Transactions=new List<Transaction>(),
                 PrevHash="0",
-                TimeStamp = DateTime.Parse("2023-06-01"),
+                TimeStamp = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                MerkleRoot = _merkleService.ComputeMerkleRoot(new List<Transaction>()),
+                Difficulty = _difficulty
             };
             _miningService.MineBlock(genesisBlock, 1);
             Chain.Add(genesisBlock);
         }
 
-        public async Task MineBlock(string minerAddress)
+        public void MineBlock(string minerAddress)
         {
-            var pendingTransactions=Mempool.PeekTransactions(maxTransactionsPerBlock);
-            if(pendingTransactions.Count == 0)
-            {
-                Console.WriteLine("No transactions to mine.");
-                return;
-            }
+            var pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
+            var totalFee = pendingTransactions.Sum(tx => tx.Fee);
 
-            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, _miningReward);
-            pendingTransactions.Insert(0, coinbaseTransaction);
-            await AddBlock(pendingTransactions);
+            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, _miningReward + totalFee);
+            Mempool.AddCoinbaseTransaction(coinbaseTransaction);
+            pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
+            AddBlock(pendingTransactions);
+            Mempool.RemoveTransactions(pendingTransactions);
+        }
+
+        public async Task MineBlockAsync(string minerAddress)
+        {
+            var pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
+            var totalFee = pendingTransactions.Sum(tx => tx.Fee);
+
+            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, _miningReward + totalFee);
+            Mempool.AddCoinbaseTransaction(coinbaseTransaction);
+            pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
+            await AddBlockAsync(pendingTransactions);
             Mempool.RemoveTransactions(pendingTransactions);
         }
 
@@ -87,23 +98,20 @@ namespace Blockchain
                 Console.WriteLine($"Difficulty decreased to {_difficulty}");
             }
         }
-        private async Task AddBlock(List<Transaction> transactions)
-        {
-            foreach (var tx in transactions)
-            {
-                var isValid = _transactionService.ValidateTransaction(tx);
-                if (!isValid.isValid)
-                {
-                    throw new ArgumentException($"Invalid transaction: {isValid.errorMessage}");
-                }
-                var balanceCheck = _transactionService.ValidateBalance(tx, Chain, transactions);
-                if (!balanceCheck.isvalid)
-                {
-                    throw new ArgumentException($"Invalid transaction: {balanceCheck.errorMessage}");
-                }
-            }
-            var transactionCopy=new List<Transaction>(transactions);
 
+
+        private void AddBlock(List<Transaction> transactions)
+        {
+
+
+            if (!ValidateBlockTransaction(transactions, Chain))
+            {
+                throw new ArgumentException("Invalid transaction in the block.");
+            }
+
+            var transactionCopy = new List<Transaction>(transactions);
+
+            var merkleRoot = _merkleService.ComputeMerkleRoot(transactionCopy);
             var lastBlock = Chain[Chain.Count - 1];
             var newBlock = new Block
             {
@@ -111,8 +119,33 @@ namespace Blockchain
                 Transactions = transactionCopy,
                 PrevHash = lastBlock.Hash,
                 TimeStamp = DateTime.Now,
-                Difficulty =_difficulty
+                Difficulty = _difficulty,
+                MerkleRoot = merkleRoot,
             };
+            _miningService.MineBlock(newBlock, _difficulty);
+            Chain.Add(newBlock);
+            AdjustDifficulty();
+        }
+        private async Task AddBlockAsync(List<Transaction> transactions)
+        {
+            if (!ValidateBlockTransaction(transactions, Chain))
+            {
+                throw new ArgumentException("Invalid transaction in the block.");
+            }
+            var transactionCopy = new List<Transaction>(transactions);
+
+            var merkleRoot = _merkleService.ComputeMerkleRoot(transactionCopy);
+            var lastBlock = Chain[Chain.Count - 1];
+            var newBlock = new Block
+            {
+                Index = lastBlock.Index + 1,
+                Transactions = transactionCopy,
+                PrevHash = lastBlock.Hash,
+                TimeStamp = DateTime.Now,
+                Difficulty = _difficulty,
+                MerkleRoot = merkleRoot,
+            };
+
             await _miningService.MineBlockAsync(newBlock, _difficulty);
             Chain.Add(newBlock);
             AdjustDifficulty();
@@ -125,11 +158,8 @@ namespace Blockchain
                 var currentBlock = Chain[i];
                 var previousBlock = Chain[i - 1];
 
-                if (currentBlock.Index == 0)
-                {
-                    continue;
-                }
-                if (currentBlock.Hash != _hashingService.ComputeHash(currentBlock))
+                
+                if (currentBlock.Hash != _hashingService.ComputeBlockHash(currentBlock))
                 {
                     return false;
                 }
@@ -137,7 +167,11 @@ namespace Blockchain
                 {
                     return false;
                 }
-                if(currentBlock.Hash.Substring(0, Difficulty) != new string('0', Difficulty))
+                if(currentBlock.Hash.Substring(0, currentBlock.Difficulty) != new string('0', currentBlock.Difficulty))
+                {
+                    return false;
+                }
+                if(currentBlock.MerkleRoot != _merkleService.ComputeMerkleRoot(currentBlock.Transactions))
                 {
                     return false;
                 }
@@ -147,6 +181,31 @@ namespace Blockchain
         public decimal GetBalance(string address)
         {
             return _balanceService.GetBalance(address, Chain);
+        }
+        private bool ValidateBlockTransaction(List<Transaction> transactions, List<Block> chain)
+        {
+            if (transactions == null || transactions.Count == 0 || transactions.Count > maxTransactionsPerBlock + 1 || transactions.Any(t => t == null))
+            {
+                return false;
+            }
+            var coinbaseTransactions = transactions.Where(t => t.IsCoinbase).ToList();
+            if(coinbaseTransactions.Count != 1)
+            {
+                return false;
+            }
+            foreach(var transaction in transactions.Skip(1))
+            {
+                if (transaction.IsCoinbase)
+                {
+                    return false;
+                }
+                var validationResult = _transactionService.ValidateTransactionBalance(transaction, chain, Mempool.Pending.ToList());
+                if (!validationResult.isValid)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
     }
 }

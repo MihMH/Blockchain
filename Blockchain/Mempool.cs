@@ -36,9 +36,37 @@ namespace Blockchain
             _transactions.Add(transaction);
             return (true, null);
         }
-        public List<Transaction> PeekTransactions(int maxCount)
+
+        public (bool isValid, string errorMessage) AddCoinbaseTransaction(Transaction transaction)
         {
-            return _transactions.Take(maxCount).ToList();
+            if (!transaction.IsCoinbase)
+            {
+                return (false, "Transaction is not a coinbase transaction.");
+            }
+            if (_transactions.Any(t => t.IsCoinbase))
+            {
+                return (false, "A coinbase transaction already exists in the mempool.");
+            }
+            _transactions.Insert(0, transaction);
+            return (true, null);
+        }
+        public List<Transaction> PeekTransactions(int max)
+        {
+            List<Transaction> transactions=_transactions.OrderByDescending(order => order.Fee).ToList();
+            if (transactions.Count > 0 && transactions[0].IsCoinbase)
+            {
+                return transactions.Take(max).ToList();
+            }
+            else
+            {
+                var coinbaseTransaction = _transactions.FirstOrDefault(t => t.IsCoinbase);
+                if (coinbaseTransaction != null)
+                {
+                    transactions.Remove(coinbaseTransaction);
+                    transactions.Insert(0, coinbaseTransaction);
+                }
+                return transactions.Take(max).ToList();
+            }
         }
 
         public void RemoveTransactions(List<Transaction> transactions)
