@@ -37,14 +37,15 @@ while (true)
     Console.WriteLine("1. Mine Block");
     Console.WriteLine("2. Mine Block Async");
     Console.WriteLine("3. Add Transaction");
-    Console.WriteLine("4. Display Chain");
-    Console.WriteLine("5. Display Transactions");
-    Console.WriteLine("6. Validate Chain");
-    Console.WriteLine("7. Create a Test Transaction and Validate it");
-    Console.WriteLine("8. Display Wallet Balances");
-    Console.WriteLine("9. Economy Audit");
-    Console.WriteLine("10. Blockchain Audit");
-    Console.WriteLine("11. Exit");
+    Console.WriteLine("4. Get Current mining Reward");
+    Console.WriteLine("5. Display Chain");
+    Console.WriteLine("6. Display Transactions");
+    Console.WriteLine("7. Validate Chain");
+    Console.WriteLine("8. Create a Test Transaction and Validate it");
+    Console.WriteLine("9. Display Wallet Balances");
+    Console.WriteLine("10. Economy Audit");
+    Console.WriteLine("11. Blockchain Audit");
+    Console.WriteLine("12. Exit");
     var enter=Console.ReadLine();
     switch (enter)
     {
@@ -70,29 +71,32 @@ while (true)
             blockChainService4.Mempool.AddTransaction(transactionService.CreateTransaction(alicewallet.Address, bobwallet.Address, decimal.Parse(amountInput), alicewallet, decimal.Parse(feeInput)));
             break;
         case "4":
-            displayService.DisplayChain(blockChainService4);
+            Console.WriteLine($"Current mining reward: {blockChainService4.GetCurrentReward()}");
             break;
         case "5":
+            displayService.DisplayChain(blockChainService4);
+            break;
+        case "6":
             displayService.DisplayMempool(blockChainService4.Mempool.Pending.ToList());
             break;
 
-        case "6":
+        case "7":
             var isValid = blockChainService4.IsChainValid();
             Console.WriteLine($"Is chain valid? {isValid}");
             break;
-        case "7":
+        case "8":
             var transaction = transactionService.CreateTransaction(alicewallet.Address, bobwallet.Address, 10, alicewallet, 5);
             transaction.Signature=bobwallet.Sign(transaction.GetDataToSign());
             Console.WriteLine("Transaction created by Alice and Bob signed it.");
             Console.WriteLine($"Is transaction valid? {transactionService.ValidateTransaction(transaction).isValid}");
             break;
-        case "8":
+        case "9":
             Console.WriteLine("Wallet Balances:");
             Console.WriteLine($"Bob's balance: {balanceService.GetBalance(bobwallet.Address,blockChainService4.Chain)}");
             Console.WriteLine($"Alice's balance: {balanceService.GetBalance(alicewallet.Address,blockChainService4.Chain)}");
             Console.WriteLine($"Charlie's balance: {balanceService.GetBalance(charliewallet.Address,blockChainService4.Chain)}");
             break;
-        case "9":
+        case "10":
             var totalBalance = balanceService.GetTotalBalance(new List<Wallet> { alicewallet, bobwallet, charliewallet }, blockChainService4.Chain);
             var eachBalance = balanceService.GetEachBalance(new List<Wallet> { alicewallet, bobwallet, charliewallet }, blockChainService4.Chain);
             var totalFees = balanceService.GetTotalFees(blockChainService4.Chain);
@@ -105,7 +109,7 @@ while (true)
             Console.WriteLine($"Total Fees Paid: {totalFees}");
             Console.WriteLine($"Total Mined Coins (excluding fees): {totalMinedCoins}");
             break;
-        case "10":
+        case "11":
             var auditResult = blockChainService4.AuditBlockchain(blockChainService4.Chain);
             if(auditResult.index==-1)
             {
@@ -127,7 +131,7 @@ while (true)
                 Console.WriteLine($"Blockchain is invalid: {auditResult.error} at index {auditResult.index}");
             }
             break;
-        case "11":
+        case "12":
             return;
         default:
             Console.WriteLine("Invalid option. Please try again");

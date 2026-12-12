@@ -62,7 +62,7 @@ namespace Blockchain
             var pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
             var totalFee = pendingTransactions.Sum(tx => tx.Fee);
 
-            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, _miningReward + totalFee);
+            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, Halving() + totalFee);
             Mempool.AddCoinbaseTransaction(coinbaseTransaction);
             pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
             AddBlock(pendingTransactions);
@@ -74,7 +74,7 @@ namespace Blockchain
             var pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
             var totalFee = pendingTransactions.Sum(tx => tx.Fee);
 
-            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, _miningReward + totalFee);
+            var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, Halving() + totalFee);
             Mempool.AddCoinbaseTransaction(coinbaseTransaction);
             pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
             await AddBlockAsync(pendingTransactions);
@@ -207,6 +207,31 @@ namespace Blockchain
             }
             return true;
         }
+
+
+        public decimal GetCurrentReward()
+        {
+            int halvingInterval = 5; 
+            int halvings = Chain.Count / halvingInterval; 
+            decimal currentReward = _miningReward / (decimal)Math.Pow(2, halvings); 
+            return currentReward;
+        }
+
+        private decimal Halving()
+        {
+            int halvingInterval = 5; 
+            int totalBlocks = Chain.Count; 
+            decimal result=_miningReward;
+            for (int i = 1; i <= totalBlocks; i++)
+            {
+                if (i % halvingInterval == 0)
+                {
+                    result /= 2;
+                }
+            }
+            return result;
+        }
+
         public (int index,string error) AuditBlockchain(List<Block> chain)
         {
             var BlocksCount = chain.Count;
