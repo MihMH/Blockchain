@@ -5,10 +5,15 @@ var blockChainService4 = new BlockChain();
 var displayService = new BlockChainDisplayService();
 
 
-
+var merkleService = new MerkleService();
 var transactionService= new TransactionService();
 var walletService= new WalletService();
 var balanceService = new BalanceService();
+var p2pService1 = new P2pService(blockChainService4, 0);
+
+
+
+
 Console.WriteLine("Введіть порт свого вузла:");
 var port = int.Parse(Console.ReadLine());
 
@@ -16,9 +21,9 @@ Console.WriteLine("Введіть порт іншого вузла:");
 var otherPort = int.Parse(Console.ReadLine());
 
 var p2pService = new P2pService(blockChainService4, port);
-p2pService.StartListening();
 p2pService.AddPeer("127.0.0.1", otherPort);
-;
+p2pService.StartListening();
+
 var bobwallet = walletService.CreateWallet("Bob");
 var alicewallet = walletService.CreateWallet("Alice");
 var charliewallet = walletService.CreateWallet("Carlie");
@@ -55,7 +60,11 @@ while (true)
     Console.WriteLine("10. Economy Audit");
     Console.WriteLine("11. Blockchain Audit");
     Console.WriteLine("12. Sync Chain");
-    Console.WriteLine("13. Exit");
+    Console.WriteLine("13. Check Transaction Merkle root by id");
+    Console.WriteLine("14. Find Transaction by id");
+    Console.WriteLine("15. Get all known peers");
+    Console.WriteLine("16. Sync all known peers");
+    Console.WriteLine("17. Exit");
         var enter=Console.ReadLine();
         switch (enter)
         {
@@ -143,10 +152,46 @@ while (true)
             }
             break;
         case "12":
+            //sync the chain
             await p2pService.SyncChainAsync();
             break;
         case "13":
+            Console.WriteLine("Enter the transaction if you want to check: ");
+            var transactionId = Console.ReadLine();
+            var result=merkleService.VerifyMerkleProof(transactionId, blockChainService4.Chain);
+            Console.WriteLine($"does the transaction with id {transactionId} pass: {result}");
+            break;
+        case "14":
+            //Console.WriteLine("Enter the transaction if you want to check: ");
+            //var P2ptransactionId = Console.ReadLine();
+            //await p2pService.MerkleProof(P2ptransactionId);
+            Console.WriteLine("Enter the transaction if you want to find: ");
+            var txId = Console.ReadLine();
+            var Foundtransaction = blockChainService4.FindTransactionById(txId);
+            if (Foundtransaction.blockId == 0)
+            {
+                Console.WriteLine(Foundtransaction.message);
+            }
+            else if(Foundtransaction.blockId == -1)
+            {
+                Console.WriteLine(Foundtransaction.message);
+                Console.WriteLine($"Transaction: ID{Foundtransaction.transaction.Id} From {Foundtransaction.transaction.From} To {Foundtransaction.transaction.To} Amount {Foundtransaction.transaction.Amount} Fee {Foundtransaction.transaction.Fee}");
+            }
+            else
+            {
+                Console.WriteLine(Foundtransaction.message);
+                Console.WriteLine($"Transaction: ID{Foundtransaction.transaction.Id} From {Foundtransaction.transaction.From} To {Foundtransaction.transaction.To} Amount {Foundtransaction.transaction.Amount} Fee {Foundtransaction.transaction.Fee}");
+                Console.WriteLine($"Found in block with index: {Foundtransaction.blockId}");
+            }
+            break;
+        case "17":
             return;
+        case "16":
+            await p2pService.HandleKnownPeers();
+            break;
+        case "15":
+            await p2pService.GetThisKnownPeers();
+            break;
         default:
             Console.WriteLine("Invalid option. Please try again");
             break;

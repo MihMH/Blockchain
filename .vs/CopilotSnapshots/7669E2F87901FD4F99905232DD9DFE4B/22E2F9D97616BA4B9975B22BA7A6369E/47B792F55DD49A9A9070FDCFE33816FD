@@ -1,0 +1,123 @@
+﻿using System.Text.Json;
+
+namespace Blockchain
+{
+    public sealed class PeerState
+    {
+        public string Ip { get; set; } = "127.0.0.1";
+        public int Port { get; set; }
+    }
+
+    public sealed class WalletState
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public byte[] PublicKey { get; set; } = Array.Empty<byte>();
+        public byte[] PrivateKey { get; set; } = Array.Empty<byte>();
+    }
+
+    public sealed class NodeState
+    {
+        public List<Block> Chain { get; set; } = new();
+        public List<Transaction> PendingTransactions { get; set; } = new();
+        public List<WalletState> Wallets { get; set; } = new();
+        public string? ActiveWalletAddress { get; set; }
+        public List<PeerState> Peers { get; set; } = new();
+    }
+
+    public sealed class NodePersistenceService
+    {
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            WriteIndented = true
+        };
+
+        public string DataDirectory { get; }
+        public string StateFilePath { get; }
+
+        public NodePersistenceService(int port)
+        {
+            if (port <= 0 || port > 65535)
+            {
+                throw new ArgumentOutOfRangeException(nameof(port));
+            }
+
+            var localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(localData))
+            {
+                localData = AppContext.BaseDirectory;
+            }
+
+            DataDirectory = Path.Combine(localData, "BlockchainNodes", $"node-{port}");
+            StateFilePath = Path.Combine(DataDirectory, "node-state.json");
+        }
+
+        public bool TryLoad(out NodeState state)
+        {
+            state = new NodeState();
+            if (!File.Exists(StateFilePath))
+            {
+                return false;
+            }
+
+            try
+            {
+                var json = File.ReadAllText(StateFilePath);
+                var loaded = JsonSerializer.Deserialize<NodeState>(json, JsonOptions);
+                if (loaded == null
+                    || loaded.Chain == null
+                    || loaded.PendingTransactions == null
+                    || loaded.Wallets == null
+                    || loaded.Peers == null)
+                {
+                    Console.WriteLine("Persistence warning: the state file has an invalid structure. Using in-memory defaults.");
+                    return false;
+                }
+
+                state = loaded;
+                return true;
+            }
+            catch (Exception exception) when (exception is IOException
+                                              or UnauthorizedAccessException
+                                              or JsonException
+                                              or NotSupportedException)
+            {
+                Console.WriteLine("Persistence warning: state file is missing or corrupted. Using in-memory defaults.");
+                return false;
+            }
+        }
+
+        public bool TrySave(NodeState state)
+        {
+            if (state == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(DataDirectory);
+                var temporaryPath = StateFilePath + $".{Guid.NewGuid():N}.tmp";
+                var json = JsonSerializer.Serialize(state, JsonOptions);
+                File.WriteAllText(temporaryPath, json);
+                if (File.Exists(StateFilePath))
+                {
+                    File.Replace(temporaryPath, StateFilePath, null);
+                }
+                else
+                {
+                    File.Move(temporaryPath, StateFilePath);
+                }
+                return true;
+            }
+            catch (Exception exception) when (exception is IOException
+                                              or UnauthorizedAccessException
+                                              or JsonException
+                                              or NotSupportedException)
+            {
+                Console.WriteLine($"Persistence warning: could not save node state: {exception.Message}");
+                return false;
+            }
+        }
+    }
+}

@@ -1,0 +1,78 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Blockchain
+{
+    public class WalletService
+    {
+        public Wallet? ActiveWallet { get; private set; }
+
+        public Wallet CreateWallet(string name)
+        {
+            using var ecdsa = ECDsa.Create();
+            var privateKey = ecdsa.ExportECPrivateKey();
+            var publicKey = ecdsa.ExportSubjectPublicKeyInfo();
+
+            var address = GetAddress(publicKey);
+            var wallet = new Wallet(name, address, publicKey, privateKey);
+            ActiveWallet ??= wallet;
+            return wallet;
+        }
+
+        public Wallet RestoreWallet(string name, string address, byte[] publicKey, byte[] privateKey)
+        {
+            if (!WalletService.IsValidAddress(address)
+                || GetAddress(publicKey) != address
+                || privateKey == null
+                || privateKey.Length == 0)
+            {
+                throw new InvalidDataException("Invalid wallet data.");
+            }
+
+            using var ecdsa = ECDsa.Create();
+            ecdsa.ImportECPrivateKey(privateKey, out _);
+            var wallet = new Wallet(name, address, (byte[])publicKey.Clone(), (byte[])privateKey.Clone());
+            ActiveWallet ??= wallet;
+            return wallet;
+        }
+
+        public void SetActiveWallet(Wallet wallet)
+        {
+            ActiveWallet = wallet;
+        }
+
+        public string GetAddress(byte[] publicKey)
+        {
+            byte[] hash = SHA256.Create().ComputeHash(publicKey);
+            return Convert.ToHexString(hash).ToLower()[..40];
+        }
+
+        public bool VerifySignature(byte[] data, byte[] signature, byte[] publicKey)
+        {
+            using var ecdsa = ECDsa.Create();
+            ecdsa.ImportSubjectPublicKeyInfo(publicKey, out _);
+            return ecdsa.VerifyData(data, signature, HashAlgorithmName.SHA256);
+
+        }
+        public static bool IsValidAddress(string address)
+        {
+            if(address.Length != 40)
+            {
+                return false;
+            }
+            foreach (char c in address)
+            {
+                if (!Uri.IsHexDigit(c))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+}

@@ -1,0 +1,372 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace Blockchain
+{
+    public class PeerAddress
+    {
+        public string Ip { get; set; } = string.Empty;
+        public int Port { get; set; }
+    }
+
+    public class P2pService
+    {
+        private readonly BlockChain _blockchain;
+        private readonly TcpListener _listener;
+        private readonly int _port;
+        private readonly string _selfIp;
+        private readonly object _peerLock = new object();
+        private readonly List<PeerAddress> _peers = new List<PeerAddress>();
+        private readonly HashSet<string> _seenBlocks = new HashSet<string>();
+        private readonly HashSet<string> _seenTransactions = new HashSet<string>();
+        private readonly HashSet<string> _broadcastedMessages = new HashSet<string>();
+
+        public P2pService(BlockChain blockchain, int port)
+            : this(blockchain, port, "127.0.0.1")
+        {
+        }
+
+        public P2pService(BlockChain blockchain, int port, string selfIp)
+        {
+            _blockchain = blockchain;
+            _port = port;
+            _selfIp = string.IsNullOrWhiteSpace(selfIp) ? "127.0.0.1" : selfIp.Trim();
+            _listener = new TcpListener(IPAddress.Any, port);
+        }
+
+        public IReadOnlyList<PeerAddress> Peers
+        {
+            get
+            {
+                lock (_peerLock)
+                {
+                    return _peers.Select(peer => new PeerAddress { Ip = peer.Ip, Port = peer.Port }).ToList();
+                }
+            }
+        }
+
+        public bool AddPeer(string ip, int port)
+        {
+            if (string.IsNullOrWhiteSpace(ip) || port < 1 || port > 65535)
+            {
+                return false;
+            }
+
+            var normalizedIp = ip.Trim();
+            if (normalizedIp == _selfIp && port == _port)
+            {
+                return false;
+            }
+
+            lock (_peerLock)
+            {
+                if (_peers.Any(peer => peer.Ip == normalizedIp && peer.Port == port))
+                {
+                    return false;
+                }
+                _peers.Add(new PeerAddress { Ip = normalizedIp, Port = port });
+                return true;
+            }
+        }
+
+        public async Task ConnectToNetworkAsync(string ipAddress, int port)
+        {
+            if (!AddPeer(ipAddress, port))
+            {
+                return;
+            }
+
+            await SendMessageAsync("HELLO", new PeerAddress { Ip = _selfIp, Port = _port }, ipAddress, port);
+            await SyncAllAsync();
+
+            foreach (var peer in Peers)
+            {
+                await SendMessageAsync("HELLO", new PeerAddress { Ip = _selfIp, Port = _port }, peer.Ip, peer.Port);
+            }
+        }
+
+        public async Task SendBroadcastAsync<T>(string type, T data)
+        {
+            var payload = JsonSerializer.Serialize(data);
+            var messageKey = $"{type}:{payload}";
+            lock (_broadcastedMessages)
+            {
+                if (!_broadcastedMessages.Add(messageKey))
+                {
+                    return;
+                }
+            }
+
+            foreach (var peer in Peers)
+            {
+                await SendMessageAsync(type, data, peer.Ip, peer.Port);
+            }
+        }
+
+        public async Task SendBlockAsync(Block block, string ipAddress, int port)
+        {
+            await SendMessageAsync("Block", block, ipAddress, port);
+        }
+
+        private async Task ListenAsync()
+        {
+            while (true)
+            {
+                var client = await _listener.AcceptTcpClientAsync();
+                _ = HandleClientAsync(client);
+            }
+        }
+
+        private async Task HandleClientAsync(TcpClient client)
+        {
+            using (client)
+            {
+                try
+                {
+                    using var stream = client.GetStream();
+                    using var reader = new StreamReader(stream, Encoding.UTF8, false, 1024, true);
+                    var jsonData = await reader.ReadToEndAsync();
+                    if (string.IsNullOrWhiteSpace(jsonData))
+                    {
+                        return;
+                    }
+
+                    var message = JsonSerializer.Deserialize<NetworkMessage>(jsonData);
+                    if (message == null)
+                    {
+                        return;
+                    }
+
+                    var response = ProcessMessage(message);
+                    if (response != null)
+                    {
+                        var responseJson = JsonSerializer.Serialize(response);
+                        var bytes = Encoding.UTF8.GetBytes(responseJson);
+                        await stream.WriteAsync(bytes, 0, bytes.Length);
+                        await stream.FlushAsync();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error handling P2P message: {ex.Message}");
+                }
+            }
+        }
+
+        public async Task SyncChainAsync()
+        {
+            foreach (var peer in Peers)
+            {
+                await SendMessageAsync("GET_CHAIN", "", peer.Ip, peer.Port);
+            }
+        }
+
+        public async Task SyncMempoolAsync()
+        {
+            foreach (var peer in Peers)
+            {
+                await SendMessageAsync("GET_MEMPOOL", "", peer.Ip, peer.Port);
+            }
+        }
+
+        public async Task SyncAllAsync()
+        {
+            await SyncChainAsync();
+            await SyncMempoolAsync();
+        }
+
+        public void StartListening()
+        {
+            _listener.Start();
+            _ = Task.Run(ListenAsync);
+        }
+
+        private NetworkMessage? ProcessMessage(NetworkMessage networkMessage)
+        {
+            switch (networkMessage.Type)
+            {
+                case "HELLO":
+                    var hello = networkMessage.Data.Deserialize<PeerAddress>();
+                    if (hello != null)
+                    {
+                        AddPeer(hello.Ip, hello.Port);
+                    }
+                    return PeerListResponse();
+
+                case "GET_PEERS":
+                    return PeerListResponse();
+
+                case "PEERS":
+                    var discoveredPeers = networkMessage.Data.Deserialize<List<PeerAddress>>();
+                    if (discoveredPeers != null)
+                    {
+                        foreach (var peer in discoveredPeers)
+                        {
+                            AddPeer(peer.Ip, peer.Port);
+                        }
+                    }
+                    break;
+
+                case "Block":
+                    HandleBlock(networkMessage.Data);
+                    break;
+
+                case "GET_CHAIN":
+                    return new NetworkMessage
+                    {
+                        Type = "CHAIN",
+                        Data = JsonSerializer.SerializeToElement(_blockchain.Chain)
+                    };
+
+                case "CHAIN":
+                    var newChain = networkMessage.Data.Deserialize<List<Block>>();
+                    if (newChain != null)
+                    {
+                        lock (_blockchain)
+                        {
+                            _blockchain.TryReplaceChain(newChain);
+                        }
+                    }
+                    break;
+
+                case "Transaction":
+                case "TX":
+                    HandleTransaction(networkMessage.Data);
+                    break;
+
+                case "GET_MEMPOOL":
+                    return new NetworkMessage
+                    {
+                        Type = "MEMPOOL",
+                        Data = JsonSerializer.SerializeToElement(_blockchain.Mempool.Pending.Where(tx => !tx.IsCoinbase).ToList())
+                    };
+
+                case "MEMPOOL":
+                    var transactions = networkMessage.Data.Deserialize<List<Transaction>>();
+                    if (transactions != null)
+                    {
+                        foreach (var transaction in transactions)
+                        {
+                            HandleTransaction(JsonSerializer.SerializeToElement(transaction));
+                        }
+                    }
+                    break;
+
+                default:
+                    Console.WriteLine($"Unknown message type: {networkMessage.Type}");
+                    break;
+            }
+            return null;
+        }
+
+        private NetworkMessage PeerListResponse()
+        {
+            return new NetworkMessage
+            {
+                Type = "PEERS",
+                Data = JsonSerializer.SerializeToElement(Peers)
+            };
+        }
+
+        public async Task SendMessageAsync<T>(string type, T data, string ipAddress, int port)
+        {
+            var message = new NetworkMessage
+            {
+                Type = type,
+                Data = JsonSerializer.SerializeToElement(data)
+            };
+            var jsonData = JsonSerializer.Serialize(message);
+            var bytesToSend = Encoding.UTF8.GetBytes(jsonData);
+
+            using var client = new TcpClient();
+            try
+            {
+                var connectTask = client.ConnectAsync(ipAddress, port);
+                await connectTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+                var stream = client.GetStream();
+                await stream.WriteAsync(bytesToSend, 0, bytesToSend.Length).WaitAsync(TimeSpan.FromSeconds(3));
+                client.Client.Shutdown(SocketShutdown.Send);
+
+                using var networkReader = new StreamReader(stream, Encoding.UTF8, false, 1024, true);
+                var readTask = networkReader.ReadToEndAsync();
+                var responseJson = await readTask.WaitAsync(TimeSpan.FromSeconds(3));
+                if (!string.IsNullOrEmpty(responseJson))
+                {
+                    var responseMessage = JsonSerializer.Deserialize<NetworkMessage>(responseJson);
+                    if (responseMessage != null)
+                    {
+                        ProcessMessage(responseMessage);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error sending message to {ipAddress}:{port} - {ex.Message}");
+            }
+        }
+
+        private void HandleBlock(JsonElement jsonElement)
+        {
+            var block = jsonElement.Deserialize<Block>();
+            if (block == null)
+            {
+                return;
+            }
+
+            var blockKey = $"{block.Index}:{block.Hash}";
+            lock (_seenBlocks)
+            {
+                if (!_seenBlocks.Add(blockKey))
+                {
+                    return;
+                }
+            }
+
+            bool added;
+            lock (_blockchain)
+            {
+                added = _blockchain.TryAddBlock(block);
+            }
+
+            if (added)
+            {
+                _ = SendBroadcastAsync("Block", block);
+            }
+        }
+
+        private void HandleTransaction(JsonElement jsonElement)
+        {
+            var transaction = jsonElement.Deserialize<Transaction>();
+            if (transaction == null || transaction.IsCoinbase)
+            {
+                return;
+            }
+
+            lock (_seenTransactions)
+            {
+                if (!_seenTransactions.Add(transaction.Id))
+                {
+                    return;
+                }
+            }
+
+            (bool isValid, string errorMessage) result;
+            lock (_blockchain)
+            {
+                result = _blockchain.Mempool.AddTransaction(transaction);
+            }
+
+            if (result.isValid)
+            {
+                _ = SendBroadcastAsync("Transaction", transaction);
+            }
+        }
+    }
+}

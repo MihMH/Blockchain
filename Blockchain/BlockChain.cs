@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Reflection.Metadata.BlobBuilder;
 
 namespace Blockchain
 {
@@ -174,7 +175,28 @@ namespace Blockchain
             }
             return totalWork;
         }
-
+        public (Transaction transaction, int blockId,string message) FindTransactionById(string transactionId)
+        {
+            var block = Chain.FirstOrDefault(
+                b => b.Transactions.Any(tx => tx.Id == transactionId));
+            if (block == null)
+            {
+                var mempoolTransaction = Mempool.Pending.FirstOrDefault(t => t.Id == transactionId);
+                if (mempoolTransaction == null)
+                {
+                    return (null, 0, "Couldn't find the transaction");
+                }
+                return (mempoolTransaction, -1, "Succesfully found the transaction in mempool");
+            }
+            else
+            {
+                var transaction = block.Transactions.FirstOrDefault(tx => tx.Id == transactionId);
+                return (transaction, block.Index, "Succesfully found the transaction");
+                
+            }
+            
+            
+        }
         public bool TryReplaceChain(List<Block> newChain)
         {
             if(newChain==null|| newChain.Count <= Chain.Count)
