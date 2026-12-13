@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -153,16 +154,57 @@ namespace Blockchain
             AdjustDifficulty();
         }
 
-        public bool IsChainValid()
+        public bool IsChainValid(List<Block> chain)
         {
-            for(int i=1; i<Chain.Count; i++)
+            for(int i=1; i<chain.Count; i++)
             {
-                if (!ValidateBlock(Chain[i], Chain.Take(i).ToList())){
+                if (!ValidateBlock(chain[i], chain.Take(i).ToList())){
                     return false;
                 }
             }
             return true;
         }
+
+        public BigInteger GetChainWork(List<Block> chain)
+        {
+            BigInteger totalWork = 0;
+            foreach(var block in chain)
+            {
+                totalWork += BigInteger.Pow(16, block.Difficulty);
+            }
+            return totalWork;
+        }
+
+        public bool TryReplaceChain(List<Block> newChain)
+        {
+            if(newChain==null|| newChain.Count <= Chain.Count)
+            {
+                return false;
+            }
+            var mychainWork = GetChainWork(Chain);
+            var newChainWork = GetChainWork(newChain);
+
+            if (newChainWork <= mychainWork)
+            {
+                return false;
+            }
+            if (!IsChainValid(newChain))
+            {
+                return false;
+            }
+
+            var transactions = Mempool.Pending.Concat(Chain.SelectMany(b => b.Transactions)).Where(t => !t.IsCoinbase).DistinctBy(t => t.Id).ToList();
+
+            Chain = new List<Block>(newChain);
+            Mempool.RemoveTransactions(Mempool.Pending.ToList());
+
+            foreach(var item in transactions)
+            {
+                Mempool.AddTransaction(item);
+            }
+            return true;
+        }
+
         public bool TryAddBlock(Block block)
         {
             if (!ValidateBlock(block, Chain))

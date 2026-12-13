@@ -60,7 +60,32 @@ namespace Blockchain
                     var message = JsonSerializer.Deserialize<NetworkMessage>(jsonData);
                     if (message != null)
                     {
-                        ProcessMessage(message);
+                        var responce=ProcessMessage(message);
+                        if (responce != null)
+                        {
+                            var responceJson = JsonSerializer.Serialize(responce);
+                            var streamWriter = new StreamWriter(client.GetStream());
+                            await streamWriter.WriteAsync(responceJson);
+                            await streamWriter.FlushAsync();
+                        }
+                    }
+                }
+            }
+        }
+        public async Task SyncChainAsync()
+        {
+            foreach(var peer in _peers)
+            {
+                var response = await SendMessageAsync("GET_CHAIN", "", peer.ip, peer.port);
+                if(response != null && response.Type == "CHAIN")
+                {
+                    var newChain = response.Data.Deserialize<List<Block>>();
+                    if (newChain != null)
+                    {
+                        lock (_blockchain)
+                        {
+                            _blockchain.TryReplaceChain(newChain);
+                        }
                     }
                 }
             }
@@ -70,17 +95,25 @@ namespace Blockchain
             _listener.Start();
             Task.Run(() => ListenAsync());
         }
-        private void ProcessMessage(NetworkMessage networkMessage)
+        private NetworkMessage? ProcessMessage(NetworkMessage networkMessage)
         {
             switch (networkMessage.Type)
             {
                 case "Block":
                     HandleBlock(networkMessage.Data);
                     break;
+                case "GET_CHAIN":
+                    return new NetworkMessage()
+                    {
+                        Type="CHAIN",
+                        Data=JsonSerializer.SerializeToElement(_blockchain.Chain)
+                    };
+                    break;
                 default:
                     Console.WriteLine($"Unknown message type: {networkMessage.Type}");
                     break;
             }
+            return null;
         }
 
         public async Task SendMessageAsync<T>(string type, T data, string ipAddress,int port)
@@ -94,11 +127,32 @@ namespace Blockchain
             var bytesToSend = Encoding.UTF8.GetBytes(jsonData);
             using(var client=new TcpClient())
             {
-                await client.ConnectAsync(ipAddress, port);
-                using(var networkStream = client.GetStream())
+                try
                 {
-                    await networkStream.WriteAsync(bytesToSend, 0, bytesToSend.Length);
+                    await client.ConnectAsync(ipAddress, port);
+                    var userStream = client.GetStream();
+                    await userStream.WriteAsync(bytesToSend, 0, bytesToSend.Length);
+                    client.Client.Shutdown(SocketShutdown.Send);
+
+                    using(var networkReader=new StreamReader(userStream))
+                    {
+                        var responseJson = await networkReader.ReadToEndAsync();
+                        if (!string.IsNullOrEmpty(responseJson))
+                        {
+                            var responseMessage = JsonSerializer.Deserialize<NetworkMessage>(responseJson)
+                            if (responseMessage != null)
+                            {
+                                ProcessMessage(responseMessage);
+                            }
+                        }
+                    }
                 }
+                catch(Exception ex)
+                {
+                    Console.WriteLine($"Error sending messages to {ipAddress}: {port} - {ex.Message}");
+                }
+                
+
             }
         }
 
