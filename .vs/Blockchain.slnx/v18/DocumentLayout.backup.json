@@ -7,20 +7,44 @@
       "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\blockchain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\blockchain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\p2pservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\p2pservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\transactionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\transactionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\networkmessage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\networkmessage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\blockchaindisplayservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\blockchaindisplayservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\blockchain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\blockchain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\balanceservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\balanceservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\mempool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\mempool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\miningservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\miningservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\block.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\block.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\hashingservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\hashingservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\transactionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\transactionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\merkleservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -42,24 +66,8 @@
       "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\balanceservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\balanceservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\transaction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\transaction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\block.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\block.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\miningservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\miningservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|c:\\users\\admin\\desktop\\blockchain\\1\\blockchain\\blockchain\\mempool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{35048671-F18D-CE70-EF97-45F6F7526F8C}|Blockchain\\Blockchain.csproj|solutionrelative:blockchain\\mempool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -69,11 +77,39 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 2,
+              "Title": "NetworkMessage.cs",
+              "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\NetworkMessage.cs",
+              "RelativeDocumentMoniker": "Blockchain\\NetworkMessage.cs",
+              "ToolTip": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\NetworkMessage.cs",
+              "RelativeToolTip": "Blockchain\\NetworkMessage.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-12T18:24:22.194Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "P2pService.cs",
+              "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\P2pService.cs",
+              "RelativeDocumentMoniker": "Blockchain\\P2pService.cs",
+              "ToolTip": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\P2pService.cs",
+              "RelativeToolTip": "Blockchain\\P2pService.cs",
+              "ViewState": "AgIAABAAAAAAAAAAAAAgwEwAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-12T16:55:09.072Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
               "Title": "plan-asynchronous-parallel-mining.md [Preview]",
               "DocumentMoniker": "C:\\Users\\admin\\.copilot\\plans\\plan-asynchronous-parallel-mining.md",
               "RelativeDocumentMoniker": "..\\..\\..\\..\\.copilot\\plans\\plan-asynchronous-parallel-mining.md",
@@ -92,7 +128,7 @@
               "RelativeDocumentMoniker": "Blockchain\\Program.cs",
               "ToolTip": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\Program.cs",
               "RelativeToolTip": "Blockchain\\Program.cs",
-              "ViewState": "AgIAAA8AAAAAAAAAAAAAAEYAAABbAAAAAAAAAA==",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAABMAAAArAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-08T14:14:28.389Z",
               "EditorCaption": "",
@@ -100,7 +136,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 11,
               "Title": "MerkleService.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\MerkleService.cs",
               "RelativeDocumentMoniker": "Blockchain\\MerkleService.cs",
@@ -113,7 +149,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 6,
               "Title": "Mempool.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\Mempool.cs",
               "RelativeDocumentMoniker": "Blockchain\\Mempool.cs",
@@ -126,7 +162,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 7,
               "Title": "MiningService.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\MiningService.cs",
               "RelativeDocumentMoniker": "Blockchain\\MiningService.cs",
@@ -139,13 +175,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "BlockChain.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\BlockChain.cs",
               "RelativeDocumentMoniker": "Blockchain\\BlockChain.cs",
               "ToolTip": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\BlockChain.cs",
               "RelativeToolTip": "Blockchain\\BlockChain.cs",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAqwEUAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-08T14:15:42.813Z",
               "EditorCaption": "",
@@ -153,20 +189,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 8,
               "Title": "Block.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\Block.cs",
               "RelativeDocumentMoniker": "Blockchain\\Block.cs",
               "ToolTip": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\Block.cs",
               "RelativeToolTip": "Blockchain\\Block.cs",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAAAgAAAAWAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-08T14:15:18.143Z",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 10,
               "Title": "TransactionService.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\TransactionService.cs",
               "RelativeDocumentMoniker": "Blockchain\\TransactionService.cs",
@@ -188,11 +224,12 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAACAAAAAzAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-08T15:19:30.955Z",
+              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 9,
               "Title": "HashingService.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\HashingService.cs",
               "RelativeDocumentMoniker": "Blockchain\\HashingService.cs",
@@ -205,7 +242,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 16,
               "Title": "Transaction.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\Transaction.cs",
               "RelativeDocumentMoniker": "Blockchain\\Transaction.cs",
@@ -218,7 +255,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 5,
               "Title": "BalanceService.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\BalanceService.cs",
               "RelativeDocumentMoniker": "Blockchain\\BalanceService.cs",
@@ -227,11 +264,12 @@
               "ViewState": "AgIAAD8AAAAAAAAAAAAUwFIAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-22T15:23:42.527Z",
+              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 15,
               "Title": ".gitignore",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\.gitignore",
               "RelativeDocumentMoniker": "Blockchain\\.gitignore",
@@ -244,7 +282,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 14,
               "Title": "Wallet.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\Wallet.cs",
               "RelativeDocumentMoniker": "Blockchain\\Wallet.cs",
@@ -257,7 +295,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 13,
               "Title": "WalletService.cs",
               "DocumentMoniker": "C:\\Users\\admin\\Desktop\\blockchain\\1\\Blockchain\\Blockchain\\WalletService.cs",
               "RelativeDocumentMoniker": "Blockchain\\WalletService.cs",

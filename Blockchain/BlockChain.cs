@@ -14,7 +14,7 @@ namespace Blockchain
 
         public readonly int _adjustEveryNBlocks = 2;
 
-        private readonly decimal _miningReward = 25;
+        private readonly decimal _miningReward = 10;
         private readonly int maxTransactionsPerBlock = 5;
 
         public List<Block> Chain { get; set; }
@@ -57,7 +57,7 @@ namespace Blockchain
             Chain.Add(genesisBlock);
         }
 
-        public void MineBlock(string minerAddress)
+        public Block MineBlock(string minerAddress)
         {
             var pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
             var totalFee = pendingTransactions.Sum(tx => tx.Fee);
@@ -65,8 +65,9 @@ namespace Blockchain
             var coinbaseTransaction = Transaction.CreateCoinbaseTransaction(minerAddress, Halving() + totalFee);
             Mempool.AddCoinbaseTransaction(coinbaseTransaction);
             pendingTransactions = Mempool.PeekTransactions(maxTransactionsPerBlock);
-            AddBlock(pendingTransactions);
+            var newBlock = AddBlock(pendingTransactions);
             Mempool.RemoveTransactions(pendingTransactions);
+            return newBlock;
         }
 
         public async Task MineBlockAsync(string minerAddress)
@@ -100,7 +101,7 @@ namespace Blockchain
         }
 
 
-        private void AddBlock(List<Transaction> transactions)
+        private Block AddBlock(List<Transaction> transactions)
         {
 
 
@@ -125,6 +126,7 @@ namespace Blockchain
             _miningService.MineBlock(newBlock, _difficulty);
             Chain.Add(newBlock);
             AdjustDifficulty();
+            return newBlock;
         }
         private async Task AddBlockAsync(List<Transaction> transactions)
         {
@@ -155,28 +157,33 @@ namespace Blockchain
         {
             for(int i=1; i<Chain.Count; i++)
             {
-                var currentBlock = Chain[i];
-                var previousBlock = Chain[i - 1];
-
-                
-                if (currentBlock.Hash != _hashingService.ComputeBlockHash(currentBlock))
-                {
-                    return false;
-                }
-                if (currentBlock.PrevHash != previousBlock.Hash)
-                {
-                    return false;
-                }
-                if(currentBlock.Hash.Substring(0, currentBlock.Difficulty) != new string('0', currentBlock.Difficulty))
-                {
-                    return false;
-                }
-                if(currentBlock.MerkleRoot != _merkleService.ComputeMerkleRoot(currentBlock.Transactions))
-                {
+                if (!ValidateBlock(Chain[i], Chain.Take(i).ToList())){
                     return false;
                 }
             }
             return true;
+        }
+        public bool TryAddBlock(Block block)
+        {
+            if (!ValidateBlock(block, Chain))
+            {
+                return false;
+            }
+            Chain.Add(block);
+            return true;
+        }
+        private void RevalidateMempool()
+        {
+            var rejectedTransactions = new List<Transaction>();
+            foreach(var transaction in Mempool.Pending)
+            {
+                var validationResult = _transactionService.ValidateTransactionBalance(transaction, Chain, Mempool.Pending.ToList());
+                if (!validationResult.isValid)
+                {
+                    rejectedTransactions.Add(transaction);
+                }
+            }
+            Mempool.RemoveTransactions(rejectedTransactions);
         }
         public decimal GetBalance(string address)
         {
@@ -284,6 +291,35 @@ namespace Blockchain
                 }
             }
             return (-1, "Blockchain is valid.");
+        }
+        private bool ValidateBlock(Block block, List<Block> chain)
+        {
+            if (block == null || block.Transactions == null || block.Transactions.Count == 0)
+            {
+                return false;
+            }
+            if(!ValidateBlockTransaction(block.Transactions, chain))
+            {
+                return false;
+            }
+            var lastBlock = chain.Last();
+            if (block.PrevHash != lastBlock.Hash)
+            {
+                return false;
+            }
+            if (block.Hash != _hashingService.ComputeBlockHash(block))
+            {
+                return false;
+            }
+            if(block.Hash.Substring(0,block.Difficulty)!=new string('0', block.Difficulty))
+            {
+                return false;
+            }
+            if (block.MerkleRoot != _merkleService.ComputeMerkleRoot(block.Transactions))
+            {
+                return false;
+            }
+            return true;
         }
     }
 }

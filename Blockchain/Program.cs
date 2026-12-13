@@ -9,7 +9,16 @@ var displayService = new BlockChainDisplayService();
 var transactionService= new TransactionService();
 var walletService= new WalletService();
 var balanceService = new BalanceService();
+Console.WriteLine("Введіть порт свого вузла:");
+var port = int.Parse(Console.ReadLine());
 
+Console.WriteLine("Введіть порт іншого вузла:");
+var otherPort = int.Parse(Console.ReadLine());
+
+var p2pService = new P2pService(blockChainService4, port);
+p2pService.StartListening();
+p2pService.AddPeer("127.0.0.1", otherPort);
+;
 var bobwallet = walletService.CreateWallet("Bob");
 var alicewallet = walletService.CreateWallet("Alice");
 var charliewallet = walletService.CreateWallet("Carlie");
@@ -51,7 +60,8 @@ while (true)
     {
         case "1":
 
-            blockChainService4.MineBlock(alicewallet.Address);
+            var newblock=blockChainService4.MineBlock(alicewallet.Address);
+            await p2pService.SendBroadcastAsync("Block", newblock);
             break;
         case "2":
             if (miningTask is { IsCompleted: false })
